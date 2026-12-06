@@ -13,13 +13,22 @@ import {
   Heart,
   Gift,
   Sparkles,
-  Calendar,
 } from "lucide-react";
 
 interface Customer {
   id: string;
   name: string;
   phone: string;
+}
+
+/**
+ * Supabase relationship results can be returned as a single object,
+ * an array, or null depending on the relationship cardinality.
+ * Normalize them before using array methods such as map() or some().
+ */
+function asArray<T>(value: T | T[] | null | undefined): T[] {
+  if (Array.isArray(value)) return value;
+  return value == null ? [] : [value];
 }
 
 export default function StorefrontPage() {
@@ -414,7 +423,7 @@ export default function StorefrontPage() {
                     {/* Order Items */}
                     <div className="space-y-2 border-t border-[#562400]/10 pt-3">
 
-                      {ord.order_items?.map((item: any, idx: number) => {
+                      {asArray<any>(ord.order_items).map((item: any, idx: number) => {
 
                         const isEggless =
                           item.cake_variants?.egg_type &&
@@ -461,13 +470,13 @@ export default function StorefrontPage() {
                     </div>
 
                     {/* Payment Screenshot */}
-                    {ord.payments?.some((payment: any) => payment.screenshot_url) && (
+                    {asArray<any>(ord.payments).some((payment: any) => payment.screenshot_url) && (
                       <div className="border-t border-[#562400]/10 pt-3">
                         <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#562400]/70">
                           Payment proof
                         </p>
 
-                        {ord.payments.map((payment: any) =>
+                        {asArray<any>(ord.payments).map((payment: any) =>
                           payment.screenshot_url ? (
                             <a
                               key={payment.id}
